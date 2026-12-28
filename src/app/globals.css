@@ -4,7 +4,8 @@
 @theme {
   --color-notte: #04302f;
   --color-petrolio: #0a4a47;
-  --color-turchese: #077572;
+  --color-turchese: #077572; /* più scuro di quello delle scene, per leggere bene i testi */
+  --color-turchese-vivo: #0f9a93;
   --color-oro: #e7c273;
   --color-crema: #fdf6e6;
   --color-salvia: #cfe3dc;
@@ -16,6 +17,7 @@
 
 @layer base {
   html {
+    --testata: 4.75rem; /* altezza della testata fissa su desktop */
     /* La barra fissa in basso non deve coprire l'elemento a fuoco. */
     scroll-padding-block: 5rem 6rem;
   }
@@ -147,10 +149,10 @@ body:has(.scena) > header {
 .fondo-cocktail {
   background:
     linear-gradient(rgb(4 48 47 / 0.75), transparent 42%),
-    radial-gradient(circle at 50% 60%, #3cc4b8, #0f9a93 32%, #077572 50%);
+    radial-gradient(circle at 50% 60%, #3cc4b8, var(--color-turchese-vivo) 32%, var(--color-turchese) 50%);
 }
 .fondo-oro {
-  background: radial-gradient(circle at 50% 62%, #fff0c4, #e7c273 50%, #c8963e);
+  background: radial-gradient(circle at 50% 62%, #fff0c4, var(--color-oro) 50%, #c8963e);
 }
 .raggi {
   --velo: radial-gradient(circle at 50% 52%, transparent 9%, #000 13%, transparent 42%);
@@ -205,6 +207,12 @@ body:has(.scena) > header {
   opacity: var(--visto);
   transform: translateX(calc((1 - var(--visto)) * -30%));
 }
+/* Finché è trasparente non deve ricevere tocchi. */
+@media (scripting: enabled) {
+  .scena:not([data-piena]) .scena-voce {
+    pointer-events: none;
+  }
+}
 .scena-voce:focus-within {
   --visto: 1;
 }
@@ -224,7 +232,7 @@ body:has(.scena) > header {
 }
 @media (width >= 48rem) {
   .scena .parola {
-    --alto: calc(4.75rem + 5svh);
+    --alto: calc(var(--testata) + 5svh);
     font-size: min(25vw, 30svh);
     transform: scale(calc(1 + var(--q) * 0.06));
   }
@@ -236,6 +244,13 @@ body:has(.scena) > header {
     bottom: -12svh;
     width: min(80vw, 100svh);
   }
+  /* Tablet in verticale: sotto la parola, sopra il bicchiere. */
+  .presentazione {
+    top: calc(var(--testata) + 5svh + min(25vw, 30svh) + 1rem);
+    font-size: 1.25rem;
+  }
+}
+@media (width >= 48rem) and (orientation: landscape) {
   .scena-voce {
     bottom: 8svh;
     left: 4vw;
@@ -246,9 +261,8 @@ body:has(.scena) > header {
   }
   .presentazione {
     inset: auto 4vw 8svh auto;
-    max-width: 24rem;
+    max-width: min(24rem, 46vw - 27svh);
     text-align: right;
-    font-size: 1.25rem;
     opacity: 1;
   }
 }
@@ -291,7 +305,7 @@ body:has([data-senza-barra]) > nav {
 #categorie {
   scroll-margin-top: -1.75rem;
 }
-@media (width >= 64rem) {
+@media (width >= 48rem) {
   #categorie {
     scroll-margin-top: 3.25rem;
   }

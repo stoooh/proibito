@@ -2,10 +2,10 @@
 // Fonte: menu online del locale (leggimenu.it), letto il 28/12/2026.
 // Le descrizioni lunghe di gin, birre e vini sono state accorciate.
 
-/** Le immagini disponibili per le voci in evidenza: public/scene/<nome>-0…39.webp */
-export type Scena = "negroni" | "vino" | "pinsa";
+import type { NomeScena } from "./scene";
+
 /** evidenza: la voce va in home e in cima alla sua categoria, con quell'immagine. Una sola voce per immagine. */
-export type Voce = { nome: string; prezzo: number; nota?: string; evidenza?: Scena };
+export type Voce = { nome: string; prezzo: number; nota?: string; evidenza?: NomeScena };
 export type Categoria = {
   id: string; // usato nell'indirizzo, es. /menu#pinse
   nome: string;
@@ -319,16 +319,13 @@ export const menu: Categoria[] = [
 ];
 
 /** La voce in evidenza per una scena e la sua categoria. Se manca, la build si ferma con questo messaggio. */
-export function inEvidenza(scena: Scena) {
+export function inEvidenza(scena: NomeScena) {
   for (const categoria of menu) {
     const voce = categoria.voci.find((v) => v.evidenza === scena);
     if (voce) return { voce, categoria };
   }
   throw new Error(`Nessuna voce del menu ha evidenza: "${scena}"`);
 }
-
-/** Cartella delle immagini, valida anche nella sottocartella di GitHub Pages. */
-export const cartellaScene = `${process.env.BASE_PATH || ""}/scene`;
 
 /** 8 → "8 €", 3.5 → "3,50 €" */
 export const euro = (n: number) =>

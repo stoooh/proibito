@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { ULTIMA, type NomeScena } from "@/data/scene";
 
-const ULTIMO = 39; // ogni scena ha 40 immagini, da 0 a 39
 const FINE = 0.56; // oltre questo punto la scena è completa e sale la successiva
 
 type Props = {
-  /** Anche il nome delle immagini: <cartella>/<id>-0…39.webp */
-  id: string;
+  /** Anche il nome delle immagini: <cartella>/<id>-0.webp, … */
+  id: NomeScena;
   cartella: string;
   larghezza: number;
   altezza: number;
@@ -45,7 +45,8 @@ export function Scena({ id, cartella, larghezza, altezza, className, children }:
       const r = el.getBoundingClientRect();
       const q = fermo ? 1 : Math.min(1, Math.max(0, -r.top / (r.height - innerHeight) / FINE));
       el.style.setProperty("--q", q.toFixed(4));
-      voluta = Math.round(q * ULTIMO);
+      el.toggleAttribute("data-piena", q > 0.82);
+      voluta = Math.round(q * ULTIMA);
       chiedi();
     };
 
@@ -54,7 +55,7 @@ export function Scena({ id, cartella, larghezza, altezza, className, children }:
       ([v]) => {
         if (!v.isIntersecting) return;
         osservatore.disconnect();
-        for (let i = fermo ? ULTIMO : 0; i <= ULTIMO; i++) {
+        for (let i = fermo ? ULTIMA : 0; i <= ULTIMA; i++) {
           foto[i] = new Image();
           foto[i].onload = chiedi;
           foto[i].src = `${cartella}/${id}-${i}.webp`;
@@ -62,13 +63,22 @@ export function Scena({ id, cartella, larghezza, altezza, className, children }:
       },
       { rootMargin: "150% 0px" },
     );
+    // Con la tastiera si può arrivare al link mentre la scena è vuota o coperta: la si porta a fine riempimento.
+    const mostra = (e: FocusEvent) => {
+      if (!(e.target as HTMLElement).matches(":focus-visible")) return;
+      const r = el.getBoundingClientRect();
+      scrollBy({ top: r.top + (r.height - innerHeight) * FINE, behavior: "instant" });
+    };
+
     osservatore.observe(el);
     aggiorna();
+    el.addEventListener("focusin", mostra);
     addEventListener("scroll", aggiorna, { passive: true });
     addEventListener("resize", aggiorna);
     return () => {
       osservatore.disconnect();
       cancelAnimationFrame(attesa);
+      el.removeEventListener("focusin", mostra);
       removeEventListener("scroll", aggiorna);
       removeEventListener("resize", aggiorna);
     };
@@ -81,7 +91,7 @@ export function Scena({ id, cartella, larghezza, altezza, className, children }:
         <canvas ref={tela} width={larghezza} height={altezza} className="scena-immagine" aria-hidden="true" />
         <noscript>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`${cartella}/${id}-${ULTIMO}.webp`} alt="" width={larghezza} height={altezza} className="scena-immagine" />
+          <img src={`${cartella}/${id}-${ULTIMA}.webp`} alt="" width={larghezza} height={altezza} className="scena-immagine" />
         </noscript>
       </div>
     </section>

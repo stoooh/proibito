@@ -63,7 +63,7 @@ npm run build
 npm run controlla
 ```
 
-`controlla` apre il sito finito in Chrome, a 375 e 1440 px, e prova scorrimento, animazioni, link, prezzi e menu. Serve Google Chrome installato. Le schermate finiscono in `controllo/`.
+`controlla` apre il sito finito in Chrome, a 375, 820 e 1440 px, e prova scorrimento, animazioni, link, prezzi e menu. Serve Google Chrome installato. Le schermate finiscono in `controllo/`.
 
 La build crea la cartella `out/`, che contiene il sito finito.
 

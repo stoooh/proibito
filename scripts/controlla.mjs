@@ -1,7 +1,7 @@
 // Apre il sito costruito (cartella out/) in Chrome e controlla ciò che vede chi lo visita.
 // Uso: npm run build && npm run controlla
 // Con la sottocartella: BASE_PATH=/proibito npm run build && BASE_PATH=/proibito npm run controlla
-// Una sola larghezza: npm run controlla -- 375 (oppure 1440).
+// Una sola larghezza: npm run controlla -- 375 (oppure 820, 1440).
 // Le schermate finiscono in controllo/. Se Chrome non è google-chrome, indicalo con CHROME=percorso.
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -11,6 +11,10 @@ import { extname, join, resolve, sep } from "node:path";
 
 const base = process.env.BASE_PATH || "";
 const out = resolve("out");
+if (!existsSync(join(out, "index.html")) || !readFileSync(join(out, "index.html"), "utf8").includes(`"${base}/_next/`)) {
+  console.log(`In out/ non c'è il sito costruito con BASE_PATH="${base}". Prima: npm run build`);
+  process.exit(1);
+}
 const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
 const falliti = [];
 let fatti = 0;
@@ -97,6 +101,14 @@ const movimento = (value) => cdp("Emulation.setEmulatedMedia", { features: [{ na
 mkdirSync("controllo", { recursive: true });
 const foto = async (nome, intera = false) => writeFileSync(`controllo/${nome}.jpg`, Buffer.from((await cdp("Page.captureScreenshot", { format: "jpeg", quality: 80, captureBeyondViewport: intera, ...(intera && { clip: { x: 0, y: 0, scale: 1, width: await leggi("innerWidth"), height: await leggi("document.documentElement.scrollHeight") } }) })).data, "base64"));
 
+// Se Chrome si chiude a metà, le risposte attese non arrivano più: meglio fermarsi.
+let finito = false;
+chrome.once("exit", () => {
+  if (finito) return;
+  console.log("NO  Chrome si è chiuso durante il controllo");
+  process.exit(1);
+});
+
 // ---------- Controlli ----------
 const nomiScene = ["negroni", "vino", "pinsa"];
 
@@ -137,7 +149,7 @@ async function primaSchermata(larghezza) {
   await apri("/");
   await pausa(1200);
   await foto(`home-${larghezza}`);
-  const testo = await leggi(`(() => { const t = document.elementsFromPoint ? [...document.querySelectorAll("main :is(h1, p)")] : []; return t.filter((e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && r.top >= 0 && r.bottom <= innerHeight && e.checkVisibility({ opacityProperty: true }); }).map((e) => e.innerText).join(" | "); })()`);
+  const testo = await leggi(`(() => { const t = [...document.querySelectorAll("main :is(h1, p)")]; return t.filter((e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && r.top >= 0 && r.bottom <= innerHeight && e.checkVisibility({ opacityProperty: true }); }).map((e) => e.innerText).join(" | "); })()`);
   for (const parola of ["Cocktail, vino e pinse ad Ariccia", "Dal mercoledì alla domenica", "18:00", "01:00"])
     verifica(`prima schermata a ${larghezza}: si legge "${parola}"`, testo.includes(parola), testo);
 }
@@ -151,6 +163,7 @@ async function scene(larghezza) {
     await vaiAScena(nome, 0.28);
     verifica(`${dove}: a metà strada è a metà`, await finche(`Math.abs(${fotogramma(nome)} - 19.5) < 3`), await leggi(fotogramma(nome)));
     await foto(`${nome}-meta-${larghezza}`);
+    verifica(`${dove}: il link non si tocca finché non si vede`, await leggi(`(() => { const a = document.querySelector("#${nome} [data-voce] a"), r = a.getBoundingClientRect(); return document.elementFromPoint(r.x + 5, r.y + r.height / 2) !== a; })()`));
     await vaiAScena(nome, 0.6);
     verifica(`${dove}: arriva alla fine`, await finche(`${fotogramma(nome)} === 39`), await leggi(fotogramma(nome)));
     await pausa(200);
@@ -191,15 +204,52 @@ async function menu(larghezza) {
   verifica(`${dove}: la ricerca del browser apre la categoria trovata`, (await categorie()) === "whisky", await categorie());
   verifica(`${dove}: le altre restano trovabili`, await leggi(`document.getElementById("pinse").getAttribute("hidden") === "until-found"`));
 
-  // Dalla home al menu, con lo stesso prezzo.
-  for (const [nome, categoria] of [["negroni", "cocktail"], ["vino", "rossi"], ["pinsa", "pinse"]]) {
+  await leggi("history.back()");
+  await pausa(300);
+  verifica(`${dove}: indietro dopo la ricerca`, (await categorie()) === "cocktail", await categorie());
+
+  // Da un'altra pagina si torna alla categoria lasciata.
+  await leggi(`[...document.links].find((a) => a.pathname.endsWith("/privacy")).click()`);
+  await finche(`document.querySelector("h1").innerText === "Privacy"`);
+  await leggi("history.back()");
+  verifica(`${dove}: indietro da un'altra pagina`, (await finche(`!!document.querySelector("#categorie[data-pronte]")`)) && (await categorie()) === "cocktail", await leggi("location.href"));
+  await leggi(`document.querySelector('a[href="#contenuto"]').click()`);
+  await pausa(300);
+  verifica(`${dove}: "Vai al contenuto" non cambia categoria`, (await categorie()) === "cocktail", await categorie());
+  await apri("/menu#pinse");
+  await leggi(`document.querySelector('header nav a[href$="/menu"]').click()`);
+  await pausa(500);
+  verifica(`${dove}: "Menu" nella testata torna alla prima categoria`, (await categorie()) === "promo", await categorie());
+  await apri("/menu#pinse");
+  await leggi(`scrollTo({ top: 700, behavior: "instant" })`);
+  await pausa(300);
+  verifica(`${dove}: l'indice resta visibile scorrendo`, await leggi(`(() => { const a = document.querySelector("nav [aria-current]"), r = a.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === a; })()`));
+
+  // Dalla home al menu, con gli stessi prezzi.
+  const righe = (dentro) => leggi(`[...document.querySelectorAll("${dentro} li")].map((r) => r.innerText)`);
+  await apri("/menu#aperitivo");
+  const formule = await righe("#aperitivo");
+  await apri("/");
+  verifica(`${dove}: l'aperitivo in home ha voci e prezzi del menu`, formule.length > 0 && (await righe("main")).join() === formule.join(), await righe("main"));
+  for (const nome of nomiScene) {
     await apri("/");
     const [voce, prezzo] = await leggi(`[...document.querySelectorAll("#${nome} [data-voce] p")].slice(0, 2).map((p) => p.innerText)`);
+    const categoria = await leggi(`document.querySelector("#${nome} [data-voce] a").hash.slice(1)`);
     await leggi(`document.querySelector("#${nome} [data-voce] a").click()`);
     verifica(`${dove}: dalla scena ${nome} si apre la sua categoria`, (await finche(`location.pathname.endsWith("/menu") && !!document.querySelector("#categorie[data-pronte]")`)) && (await pausa(400), await categorie()) === categoria, await categorie());
     const testo = await leggi(`document.getElementById("${categoria}").innerText`);
-    verifica(`${dove}: ${voce} costa ${prezzo} anche nel menu`, testo.replaceAll("\n", " ").split(voce)[1]?.includes(prezzo));
+    const nelMenu = testo.replaceAll("\n", " ").split(voce)[1]?.match(/[\d,]+\s€/)?.[0];
+    verifica(`${dove}: ${voce} costa ${prezzo} anche nel menu`, nelMenu === prezzo, nelMenu);
   }
+}
+
+/** Con Maiusc+Tab si torna su una scena già coperta dalla successiva. */
+async function tastiera(larghezza) {
+  await apri("/");
+  await leggi(`document.querySelector("#vino [data-voce] a").focus()`);
+  await cdp("Input.dispatchKeyEvent", { type: "keyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9, modifiers: 8 });
+  await pausa(400);
+  verifica(`tastiera a ${larghezza}: il link a fuoco si vede`, await leggi(`(() => { const a = document.activeElement, r = a.getBoundingClientRect(); return !!a.closest("#negroni") && document.elementFromPoint(r.x + 5, r.y + r.height / 2) === a; })()`));
 }
 
 /** Tutte le immagini delle scene insieme: al massimo 4 MB. */
@@ -241,16 +291,17 @@ try {
   for (const d of ["Runtime", "Network", "Page"]) await cdp(`${d}.enable`);
   peso();
   const chiesta = Number(process.argv[2]) || 0;
-  for (const [l, a] of [[375, 667], [1440, 900]]) {
+  for (const [l, a] of [[375, 667], [820, 1180], [1440, 900]]) {
     if (chiesta && chiesta !== l) continue;
     await schermo(l, a);
     await pagine(l);
     await primaSchermata(l);
     await scene(l);
     await menu(l);
+    await tastiera(l);
     await senzaMovimento(l);
   }
-  if (chiesta !== 1440) {
+  if (!chiesta || chiesta === 375) {
     await schermo(375, 667);
     await senzaJavaScript();
   }
@@ -258,6 +309,7 @@ try {
   falliti.push(e.message);
   console.log(`NO  controllo interrotto: ${e.stack}`);
 } finally {
+  finito = true;
   ws.close();
   const chiuso = new Promise((r) => chrome.once("exit", r));
   chrome.kill();

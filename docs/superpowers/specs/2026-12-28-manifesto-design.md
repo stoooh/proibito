@@ -39,7 +39,7 @@ Un sito con tre parole giganti, "Cocktail", "Vino", "Pinse". Scorrendo, il cockt
 ## Implementation Decisions
 
 ### Stile
-- Colori: turchese (`#0f9a93`, `#0b8f89`), oro (`#e7c273`, `#d9ac55`), panna (`#fdf6e6`), verde scuro (`#04302f`, `#0a4a47`), vino (`#4a0f1c`) per i testi sull'oro. Rosso solo nel logo.
+- Colori: turchese (`#0f9a93` nelle scene, `#077572` dove ci sono testi, per il contrasto), oro (`#e7c273`, `#d9ac55`), panna (`#fdf6e6`), verde scuro (`#04302f`, `#0a4a47`), vino (`#4a0f1c`) per i testi sull'oro. Rosso solo nel logo.
 - Caratteri: Federo per i titoli, Albert Sans per il testo. Nessun richiamo al divieto oltre al logo.
 - Ogni scena copre la precedente con un arco, come la volta della sala.
 
@@ -70,12 +70,12 @@ Escono dalla home gli specchi con le foto dei drink e i due elenchi brevi: li so
 
 ### Prenotazione, privacy, 404, testata, piè di pagina
 - Stessi contenuti e collegamenti di oggi, nuovo stile. Telefono prima, WhatsApp ultimo.
-- La barra "Prenota / Chiama" su telefono resta sempre visibile in home e menu.
+- La barra "Menu / Prenota / Chiama" su telefono resta sempre visibile in home e menu. "Menu" serve a uscire dalle scene in ogni momento (storia 6).
 
 ## Testing Decisions
 
 - Un solo punto di prova: il sito già costruito, aperto in un browser vero. Si controlla ciò che vede chi lo visita, non come è scritto il codice.
-- Uno script nel progetto, senza nuove dipendenze, usa il Chrome già installato e controlla a 375 e 1440 px:
+- Uno script nel progetto, senza nuove dipendenze, usa il Chrome già installato e controlla a 375, 820 e 1440 px:
   - nessuno scorrimento orizzontale, nessun errore, nessuna immagine o link interno rotto;
   - le scene avanzano e tornano indietro con lo scorrimento;
   - con "riduci movimento" si vede l'immagine finale;

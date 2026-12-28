@@ -4,7 +4,8 @@ import { preload } from "react-dom";
 import { Listino } from "@/components/Listino";
 import { Scena } from "@/components/Scena";
 import { indirizzoSito, linkWhatsapp, locale } from "@/data/locale";
-import { cartellaScene, euro, inEvidenza, menu, type Scena as NomeScena } from "@/data/menu";
+import { euro, inEvidenza, menu } from "@/data/menu";
+import { cartellaScene, scene, type NomeScena } from "@/data/scene";
 import sala from "@/foto/sala.webp";
 import specchi from "@/foto/specchi.webp";
 import tagliere from "@/foto/tagliere.webp";
@@ -41,10 +42,10 @@ const datiGoogle = {
   sameAs: [locale.instagram],
 };
 
-const scene: { nome: NomeScena; parola: string; link: string; lato: [number, number]; colori: string }[] = [
-  { nome: "negroni", parola: "Cocktail", link: "Tutti i cocktail", lato: [540, 810], colori: "fondo-cocktail text-crema" },
-  { nome: "vino", parola: "Vino", link: "Tutti i rossi", lato: [540, 810], colori: "fondo-oro chiaro text-vino" },
-  { nome: "pinsa", parola: "Pinse", link: "Tutte le pinse", lato: [640, 640], colori: "chiaro bg-crema text-turchese" },
+const manifesto: { nome: NomeScena; parola: string; colori: string }[] = [
+  { nome: "negroni", parola: "Cocktail", colori: "fondo-cocktail text-crema" },
+  { nome: "vino", parola: "Vino", colori: "fondo-oro chiaro text-vino" },
+  { nome: "pinsa", parola: "Pinse", colori: "chiaro bg-crema text-turchese" },
 ];
 
 export default function Home() {
@@ -54,10 +55,10 @@ export default function Home() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(datiGoogle).replace(/</g, "\\u003c") }} />
 
-      {scene.map(({ nome, parola, link, lato, colori }, i) => {
+      {manifesto.map(({ nome, parola, colori }, i) => {
         const { voce, categoria } = inEvidenza(nome);
         return (
-          <Scena key={nome} id={nome} cartella={cartellaScene} larghezza={lato[0]} altezza={lato[1]} className={colori}>
+          <Scena key={nome} id={nome} cartella={cartellaScene} {...scene[nome]} className={colori}>
             {i === 0 && (
               <>
                 <div className="raggi" />
@@ -75,7 +76,7 @@ export default function Home() {
               <p className="font-titoli text-[2.75rem] leading-[1.1] md:text-[4rem]">{euro(voce.prezzo)}</p>
               <p className="text-xs">Immagine illustrativa</p>
               <Link href={`/menu#${categoria.id}`} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
-                {link}
+                Vedi {categoria.nome}
               </Link>
             </div>
           </Scena>
