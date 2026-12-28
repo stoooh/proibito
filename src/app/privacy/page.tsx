@@ -13,8 +13,8 @@ export default function Privacy() {
   return (
     <article className="mx-auto max-w-6xl px-5 pt-10 pb-16 md:pt-14 md:pb-24">
       <div className="max-w-prose">
-        <h1 className="text-[clamp(2.375rem,1.5rem+3.9vw,4rem)]">Privacy</h1>
-        <p className="mt-6 border border-ottone p-4">
+        <h1 className="titolo-pagina text-oro">Privacy</h1>
+        <p className="mt-6 border border-oro p-4">
           Bozza da far verificare a un professionista prima di pubblicare il sito definitivo.
         </p>
 

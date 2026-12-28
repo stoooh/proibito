@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   robots: locale.bozza ? { index: false, follow: false } : undefined,
 };
 
-export const viewport: Viewport = { themeColor: "#0b2423", viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#04302f", viewportFit: "cover" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

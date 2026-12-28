@@ -19,8 +19,9 @@ Apri http://localhost:3000. Le modifiche ai file si vedono subito.
 |---|---|
 | Piatti, drink, prezzi | `src/data/menu.ts` |
 | Orari, indirizzo, telefono, WhatsApp, P. IVA | `src/data/locale.ts` |
-| Voci in evidenza nella home | in cima a `src/app/page.tsx` |
+| Voci in evidenza (home e menu) | `evidenza` nella riga della voce, in `src/data/menu.ts` |
 | Testo della privacy | `src/app/privacy/page.tsx` |
+| Immagini che si riempiono scorrendo | `public/scene/` |
 | Foto | `src/foto/`, stesso nome del file che sostituisci |
 | Colori | in cima a `src/app/globals.css` |
 
@@ -36,20 +37,33 @@ Ogni voce è una riga. Il prezzo è un numero, con il punto per i decimali; `not
 - **Aggiungere:** copia una riga e cambiala.
 - **Togliere:** cancella la riga.
 
-Se rinomini o togli una voce mostrata in home, la build si ferma con "Voce di menu non trovata": aggiorna il nome anche in `src/app/page.tsx`.
+### Voci in evidenza
+
+Tre voci compaiono grandi in home e in cima alla loro categoria. Le riconosci da `evidenza`:
+
+```ts
+{ nome: "Negroni", prezzo: 8, evidenza: "negroni" },
+```
+
+I valori sono tre, uno per immagine: `"negroni"`, `"vino"`, `"pinsa"`. Per cambiare voce sposta `evidenza` su un'altra riga, scegliendone una che somigli all'immagine. Se una delle tre manca, la build si ferma e dice quale.
 
 Gli orari dell'aperitivo compaiono anche nel titolo della home (`src/app/page.tsx`) e nella descrizione in `locale.ts`.
 
 ### Foto
 
-Il sito è statico, quindi le foto non vengono ridimensionate da sole. Usa file WebP larghi circa 1200 px, sotto i 200 KB.
+Il sito è statico, quindi le foto non vengono ridimensionate da sole. Le immagini delle scene (`public/scene/`, 40 per scena) sono calcolate al computer, non sono foto del locale: per questo hanno la scritta "Immagine illustrativa". Il programma che le crea è sul ramo locale `prototipo-apertura`.
+
+Per le foto usa file WebP larghi circa 1200 px, sotto i 200 KB.
 
 ## Controllare prima di pubblicare
 
 ```bash
 npm run lint
 npm run build
+npm run controlla
 ```
+
+`controlla` apre il sito finito in Chrome, a 375 e 1440 px, e prova scorrimento, animazioni, link, prezzi e menu. Serve Google Chrome installato. Le schermate finiscono in `controllo/`.
 
 La build crea la cartella `out/`, che contiene il sito finito.
 

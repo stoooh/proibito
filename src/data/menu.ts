@@ -2,7 +2,10 @@
 // Fonte: menu online del locale (leggimenu.it), letto il 28/12/2026.
 // Le descrizioni lunghe di gin, birre e vini sono state accorciate.
 
-export type Voce = { nome: string; prezzo: number; nota?: string };
+/** Le immagini disponibili per le voci in evidenza: public/scene/<nome>-0…39.webp */
+export type Scena = "negroni" | "vino" | "pinsa";
+/** evidenza: la voce va in home e in cima alla sua categoria, con quell'immagine. Una sola voce per immagine. */
+export type Voce = { nome: string; prezzo: number; nota?: string; evidenza?: Scena };
 export type Categoria = {
   id: string; // usato nell'indirizzo, es. /menu#pinse
   nome: string;
@@ -65,7 +68,7 @@ export const menu: Categoria[] = [
       { nome: "Boscaiola", prezzo: 11, nota: "Base bianca o rossa, mozzarella, funghi, salsiccia" },
       { nome: "Tartufo, scamorza e mortadella", prezzo: 12, nota: "Mozzarella, scamorza affumicata, a crudo salsa tartufata e mortadella" },
       { nome: "Pomodori secchi", prezzo: 11, nota: "Mozzarella, a crudo pomodori secchi, stracciatella di burrata, rucola e tarallo sbriciolato" },
-      { nome: "Mortadella, pistacchio e stracciatella", prezzo: 13, nota: "Mozzarella, a crudo mortadella, stracciatella di burrata, granella di pistacchio" },
+      { nome: "Mortadella, pistacchio e stracciatella", prezzo: 13, nota: "Mozzarella, a crudo mortadella, stracciatella di burrata, granella di pistacchio", evidenza: "pinsa" },
       { nome: "Crudo e bufala", prezzo: 12, nota: "Prosciutto crudo, mozzarella di bufala" },
       { nome: "Crudo e scamorza", prezzo: 11, nota: "Mozzarella, scamorza affumicata, prosciutto crudo fuori cottura" },
       { nome: "Fiori di zucca", prezzo: 10, nota: "Mozzarella e fiori di zucca" },
@@ -107,7 +110,7 @@ export const menu: Categoria[] = [
     nome: "Cocktail classici e amari",
     voci: [
       { nome: "Hugo con St-Germain", prezzo: 8 },
-      { nome: "Negroni", prezzo: 8 },
+      { nome: "Negroni", prezzo: 8, evidenza: "negroni" },
       { nome: "Negroski", prezzo: 8 },
       { nome: "Negroni sbagliato", prezzo: 8 },
       { nome: "Americano", prezzo: 8 },
@@ -214,7 +217,7 @@ export const menu: Categoria[] = [
     id: "rossi",
     nome: "Vini rossi",
     voci: [
-      { nome: "Calice di Syrah", prezzo: 5, nota: "Casa Divina Provvidenza, Lazio" },
+      { nome: "Calice di Syrah", prezzo: 5, nota: "Casa Divina Provvidenza, Lazio", evidenza: "vino" },
       { nome: "Amarone della Valpolicella 2015", prezzo: 60, nota: "Veneto" },
       { nome: "Montepulciano d'Abruzzo", prezzo: 21, nota: "Cantina Tollo, Abruzzo. Biologico, fragoline e liquirizia" },
       { nome: "Rosso di Montalcino", prezzo: 29, nota: "Villa I Cipressi, Toscana. Ciliegie, lamponi e prugne mature" },
@@ -315,12 +318,17 @@ export const menu: Categoria[] = [
   },
 ];
 
-/** Prende una voce dal menu. Se il nome non esiste la build si ferma: così la home non mostra mai prezzi vecchi. */
-export function voce(idCategoria: string, nome: string): Voce {
-  const trovata = menu.find((c) => c.id === idCategoria)?.voci.find((v) => v.nome === nome);
-  if (!trovata) throw new Error(`Voce di menu non trovata: ${idCategoria} / ${nome}`);
-  return trovata;
+/** La voce in evidenza per una scena e la sua categoria. Se manca, la build si ferma con questo messaggio. */
+export function inEvidenza(scena: Scena) {
+  for (const categoria of menu) {
+    const voce = categoria.voci.find((v) => v.evidenza === scena);
+    if (voce) return { voce, categoria };
+  }
+  throw new Error(`Nessuna voce del menu ha evidenza: "${scena}"`);
 }
+
+/** Cartella delle immagini, valida anche nella sottocartella di GitHub Pages. */
+export const cartellaScene = `${process.env.BASE_PATH || ""}/scene`;
 
 /** 8 → "8 €", 3.5 → "3,50 €" */
 export const euro = (n: number) =>

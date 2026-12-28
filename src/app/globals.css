@@ -1,15 +1,14 @@
 @import "tailwindcss";
 
-/* Colori presi dalla sala: pareti, volta, cornici, sedie, tovagliette. */
+/* Turchese e oro della sala. Il rosso resta solo nel logo. */
 @theme {
-  --color-notte: #0b2423;
-  --color-petrolio: #123634;
-  --color-volta: #8fc9bc;
-  --color-ottone: #d3ae6b;
-  --color-ottone-scuro: #6b4a1c;
-  --color-cuoio: #de8f4c;
-  --color-crema: #f3ead7;
-  --color-salvia: #bfcbc1;
+  --color-notte: #04302f;
+  --color-petrolio: #0a4a47;
+  --color-turchese: #077572;
+  --color-oro: #e7c273;
+  --color-crema: #fdf6e6;
+  --color-salvia: #cfe3dc;
+  --color-vino: #4a0f1c;
   --curva: cubic-bezier(0.2, 0.7, 0.2, 1);
   --font-titoli: var(--font-federo), Georgia, serif;
   --font-testo: var(--font-albert), system-ui, sans-serif;
@@ -26,10 +25,6 @@
     font-family: var(--font-testo);
     line-height: 1.6;
   }
-  /* Gli specchi inclinati dall'animazione non devono allargare la pagina. */
-  main {
-    overflow-x: clip;
-  }
   h1,
   h2,
   h3 {
@@ -39,10 +34,10 @@
     text-wrap: balance;
   }
   :focus-visible {
-    outline: 3px solid var(--color-volta);
+    outline: 3px solid var(--color-crema);
     outline-offset: 3px;
   }
-  .bg-crema :focus-visible {
+  .chiaro :focus-visible {
     outline-color: var(--color-notte);
   }
 }
@@ -53,18 +48,14 @@
     height: 7px;
     background: linear-gradient(currentColor 0 3px, transparent 3px 6px, currentColor 6px);
   }
-  /* Parete di mattoni verdi della sala. */
-  .mattoni {
-    background: var(--color-petrolio)
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='64'%3E%3Cpath d='M0 1h96M0 33h96M1 0v32M49 32v32' stroke='%230b2423' stroke-opacity='.55' stroke-width='2'/%3E%3C/svg%3E");
+  .titolo-pagina {
+    font-size: clamp(2.75rem, 1.6rem + 5vw, 6rem);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
   }
-  .cornice {
-    border: 7px solid var(--color-ottone);
-    outline: 1px solid var(--color-ottone);
-    outline-offset: 4px;
-    box-shadow:
-      inset 0 0 0 2px var(--color-notte),
-      0 18px 30px rgb(0 0 0 / 0.35);
+  .titolo {
+    font-size: clamp(2.25rem, 1.5rem + 3vw, 4rem);
+    letter-spacing: -0.01em;
   }
   .pulsante {
     display: inline-flex;
@@ -73,24 +64,209 @@
     justify-content: center;
     padding: 0.5rem 1.5rem;
     font-weight: 600;
-    transition: background-color 200ms;
   }
   .pulsante-pieno {
-    background: var(--color-cuoio);
+    background: linear-gradient(100deg, #d9ac55, #fbeab9 50%, #d9ac55) 0 / 200%;
     color: var(--color-notte);
   }
   .pulsante-pieno:hover {
-    background: var(--color-ottone);
+    background-position: 100%;
   }
   .pulsante-vuoto {
-    border: 1px solid var(--color-ottone);
-    color: var(--color-crema);
+    border: 1px solid currentColor;
   }
   .pulsante-vuoto:hover {
-    background: var(--color-petrolio);
+    background: rgb(253 246 230 / 0.14);
   }
-  .bg-petrolio .pulsante-vuoto:hover {
+}
+
+/* ---------- Testata ----------
+   Desktop: sempre in alto. In home è trasparente sulla prima scena e prende colore scorrendo. */
+@media (width >= 48rem) {
+  body > header {
+    position: sticky;
+    top: 0;
+    z-index: 15;
     background: var(--color-notte);
+  }
+}
+body:has(.scena) > header {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  z-index: 15;
+  background: none;
+}
+@media (width >= 48rem) {
+  body:has(.scena) > header {
+    position: fixed;
+    background: var(--color-notte);
+  }
+  @supports (animation-timeline: scroll()) {
+    body:has(.scena) > header {
+      animation: colora linear both;
+      animation-timeline: scroll();
+      animation-range: 0 60svh;
+    }
+  }
+}
+@keyframes colora {
+  from {
+    background: transparent;
+  }
+}
+
+/* ---------- Scene della home ----------
+   --q va da 0 (vuoto) a 1 (pieno), lo scrive Scena.tsx. Ogni scena sale sulla precedente con un arco, come la volta. */
+.scena {
+  position: relative;
+  height: 380svh;
+}
+.scena + .scena,
+.sala {
+  margin-top: -100svh;
+}
+.scena-quadro {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+.scena + .scena .scena-quadro,
+.sala {
+  border-radius: 50% 50% 0 0 / 9vw 9vw 0 0;
+  box-shadow: 0 -20px 60px rgb(4 38 36 / 0.35);
+}
+.sala {
+  position: relative;
+  display: flex;
+  height: 100svh;
+  align-items: end;
+  overflow: hidden;
+}
+.fondo-cocktail {
+  background:
+    linear-gradient(rgb(4 48 47 / 0.75), transparent 42%),
+    radial-gradient(circle at 50% 60%, #3cc4b8, #0f9a93 32%, #077572 50%);
+}
+.fondo-oro {
+  background: radial-gradient(circle at 50% 62%, #fff0c4, #e7c273 50%, #c8963e);
+}
+.raggi {
+  --velo: radial-gradient(circle at 50% 52%, transparent 9%, #000 13%, transparent 42%);
+  position: absolute;
+  inset: -60%;
+  rotate: calc(var(--q) * 40deg);
+  background: repeating-conic-gradient(from 0deg at 50% 52%, #f5dc9c 0 0.3deg, transparent 0.3deg 7.5deg);
+  opacity: 0.34;
+  mask: var(--velo);
+}
+.parola {
+  font-family: var(--font-titoli);
+  line-height: 0.86;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.scena .parola {
+  position: absolute;
+  inset-inline: 0;
+  top: var(--alto, 11svh);
+  text-align: center;
+  font-size: min(25vw, 33svh);
+  transform: translateY(calc(var(--q) * -3svh)) scale(calc(1 + var(--q) * 0.06));
+}
+.scena-immagine {
+  position: absolute;
+  bottom: 9svh;
+  left: 50%;
+  width: auto;
+  max-width: none;
+  height: 91svh;
+  translate: -50% 0;
+}
+#pinsa .scena-immagine {
+  bottom: 23svh;
+  width: min(112vw, 92svh);
+  height: auto;
+  mask: linear-gradient(transparent, #000 14%) intersect, linear-gradient(90deg, #000 92%, transparent);
+}
+/* Nome e prezzo: compaiono quando il bicchiere è quasi pieno. */
+.scena-voce {
+  --visto: clamp(0, (var(--q) - 0.82) * 7, 1);
+  position: absolute;
+  z-index: 2;
+  bottom: 14svh;
+  left: 0;
+  max-width: 62vw;
+  padding: 0.6rem 1.1rem 0.4rem 1.25rem;
+  background: var(--color-crema);
+  color: var(--color-petrolio);
+  line-height: 1.25;
+  opacity: var(--visto);
+  transform: translateX(calc((1 - var(--visto)) * -30%));
+}
+.scena-voce:focus-within {
+  --visto: 1;
+}
+.presentazione {
+  position: absolute;
+  z-index: 2;
+  inset-inline: 0;
+  top: 4.25rem;
+  text-align: center;
+  line-height: 1.4;
+  /* Su telefono lascia il posto al liquido che scende. */
+  opacity: calc(1 - var(--q) * 8);
+}
+/* Prima scena su telefono: la parola sta sotto la presentazione. */
+.presentazione ~ .parola {
+  --alto: max(8.25rem, 15svh);
+}
+@media (width >= 48rem) {
+  .scena .parola {
+    --alto: calc(4.75rem + 5svh);
+    font-size: min(25vw, 30svh);
+    transform: scale(calc(1 + var(--q) * 0.06));
+  }
+  .scena-immagine {
+    bottom: -4svh;
+    height: 100svh;
+  }
+  #pinsa .scena-immagine {
+    bottom: -12svh;
+    width: min(80vw, 100svh);
+  }
+  .scena-voce {
+    bottom: 8svh;
+    left: 4vw;
+    max-width: 22rem;
+    padding: 0;
+    background: none;
+    color: inherit;
+  }
+  .presentazione {
+    inset: auto 4vw 8svh auto;
+    max-width: 24rem;
+    text-align: right;
+    font-size: 1.25rem;
+    opacity: 1;
+  }
+}
+/* Senza movimento o senza JavaScript: una schermata per scena, già completa. */
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .scena {
+    --q: 1 !important;
+    height: 100svh;
+  }
+  .scena + .scena,
+  .sala {
+    margin-top: 0;
+  }
+  .presentazione {
+    opacity: 1;
+  }
+  .scena .parola {
+    transform: none;
   }
 }
 
@@ -99,76 +275,55 @@ body:has([data-senza-barra]) > nav {
   display: none;
 }
 
+/* ---------- Menu ----------
+   Prima che parta JavaScript si vede già una sola categoria. Senza JavaScript, tutte. */
+@media (scripting: enabled) {
+  #categorie:not([data-pronte]):has(> :target) > section:not(:target),
+  #categorie:not([data-pronte]):not(:has(> :target)) > section:not(:first-of-type) {
+    display: none;
+  }
+}
+/* Le categorie nascoste ma trovabili occuperebbero ancora il loro margine interno. */
+#categorie > [hidden] {
+  padding: 0;
+}
+/* Corregge lo spazio lasciato da scroll-padding: su telefono in alto c'è solo la striscia. */
+#categorie {
+  scroll-margin-top: -1.75rem;
+}
+@media (width >= 64rem) {
+  #categorie {
+    scroll-margin-top: 3.25rem;
+  }
+}
+
 /* ---------- Animazioni ----------
    Solo CSS. Spente per chi ha chiesto meno movimento e in stampa. */
 @media screen and (prefers-reduced-motion: no-preference) {
-  /* Apertura: si accendono le luci della sala, poi sale il testo. */
-  .luci {
-    animation: luci 1400ms ease-out both;
-  }
   main h1 {
     animation: sali 600ms var(--curva) both;
   }
-  .sali {
-    animation: sali 600ms 120ms var(--curva) both;
-  }
-
-  /* Risposta al tocco. */
   .pulsante {
     transition:
-      background-color 200ms,
+      background 400ms,
       transform 150ms;
   }
   .pulsante:active {
     transform: scale(0.97);
   }
-
-  /* Legate allo scorrimento. Dove il browser non le supporta, tutto è già visibile. */
+  /* Legata allo scorrimento. Dove il browser non la supporta, tutto è già visibile. */
   @supports (animation-timeline: view()) {
-    .appeso,
-    .disegna,
     .affiora {
-      animation: appeso linear both;
+      animation: affiora linear both;
       animation-timeline: view();
       animation-range: entry 0% cover 28%;
     }
-    .appeso {
-      transform-origin: 50% -20%;
-    }
-    .disegna {
-      animation-name: disegna;
-      transform-origin: left;
-    }
-    .affiora {
-      animation-name: affiora;
-    }
-  }
-}
-
-@keyframes luci {
-  from {
-    filter: brightness(0.3) saturate(0.6);
   }
 }
 @keyframes sali {
   from {
     opacity: 0;
     transform: translateY(16px);
-  }
-}
-@keyframes appeso {
-  from {
-    opacity: 0;
-    transform: rotate(-5deg);
-  }
-  65% {
-    opacity: 1;
-    transform: rotate(1.5deg);
-  }
-}
-@keyframes disegna {
-  from {
-    transform: scaleX(0);
   }
 }
 @keyframes affiora {

@@ -3,7 +3,8 @@ import { Logo } from "./Logo";
 
 export function Testata() {
   return (
-    <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
+    <header>
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
       <Link href="/" aria-label="Proibito, pagina iniziale" className="py-1">
         <Logo className="h-9 w-auto md:h-11" />
       </Link>
@@ -18,6 +19,7 @@ export function Testata() {
           Prenota un tavolo
         </Link>
       </nav>
+      </div>
     </header>
   );
 }
