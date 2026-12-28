@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+/* Colori presi dalla sala: pareti, volta, cornici, sedie, tovagliette. */
+@theme {
+  --color-notte: #0b2423;
+  --color-petrolio: #123634;
+  --color-volta: #8fc9bc;
+  --color-ottone: #d3ae6b;
+  --color-ottone-scuro: #6b4a1c;
+  --color-cuoio: #de8f4c;
+  --color-crema: #f3ead7;
+  --color-salvia: #bfcbc1;
+  --font-titoli: var(--font-federo), Georgia, serif;
+  --font-testo: var(--font-albert), system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    /* La barra fissa in basso non deve coprire l'elemento a fuoco. */
+    scroll-padding-block: 5rem 6rem;
+  }
+  body {
+    background: var(--color-notte);
+    color: var(--color-crema);
+    font-family: var(--font-testo);
+    line-height: 1.6;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-titoli);
+    font-weight: 400;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-volta);
+    outline-offset: 3px;
+  }
+  .bg-crema :focus-visible {
+    outline-color: var(--color-notte);
+  }
+}
+
+@layer components {
+  /* Riga spessa + riga sottile, come nel logo. */
+  .doppia-riga {
+    height: 7px;
+    background: linear-gradient(currentColor 0 3px, transparent 3px 6px, currentColor 6px);
+  }
+  /* Parete di mattoni verdi della sala. */
+  .mattoni {
+    background: var(--color-petrolio)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='64'%3E%3Cpath d='M0 1h96M0 33h96M1 0v32M49 32v32' stroke='%230b2423' stroke-opacity='.55' stroke-width='2'/%3E%3C/svg%3E");
+  }
+  .cornice {
+    border: 7px solid var(--color-ottone);
+    outline: 1px solid var(--color-ottone);
+    outline-offset: 4px;
+    box-shadow:
+      inset 0 0 0 2px var(--color-notte),
+      0 18px 30px rgb(0 0 0 / 0.35);
+  }
+  .pulsante {
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem 1.5rem;
+    font-weight: 600;
+    transition: background-color 200ms;
+  }
+  .pulsante-pieno {
+    background: var(--color-cuoio);
+    color: var(--color-notte);
+  }
+  .pulsante-pieno:hover {
+    background: var(--color-ottone);
+  }
+  .pulsante-vuoto {
+    border: 1px solid var(--color-ottone);
+    color: var(--color-crema);
+  }
+  .pulsante-vuoto:hover {
+    background: var(--color-petrolio);
+  }
+}
+
+/* Nella pagina di prenotazione la barra fissa sarebbe un doppione. Fuori dai layer, per vincere sulle classi Tailwind. */
+body:has([data-senza-barra]) > nav {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .apertura {
+    animation: apertura 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  @keyframes apertura {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+  }
+}
