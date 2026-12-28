@@ -10,6 +10,7 @@
   --color-cuoio: #de8f4c;
   --color-crema: #f3ead7;
   --color-salvia: #bfcbc1;
+  --curva: cubic-bezier(0.2, 0.7, 0.2, 1);
   --font-titoli: var(--font-federo), Georgia, serif;
   --font-testo: var(--font-albert), system-ui, sans-serif;
 }
@@ -24,6 +25,10 @@
     color: var(--color-crema);
     font-family: var(--font-testo);
     line-height: 1.6;
+  }
+  /* Gli specchi inclinati dall'animazione non devono allargare la pagina. */
+  main {
+    overflow-x: clip;
   }
   h1,
   h2,
@@ -84,6 +89,9 @@
   .pulsante-vuoto:hover {
     background: var(--color-petrolio);
   }
+  .bg-petrolio .pulsante-vuoto:hover {
+    background: var(--color-notte);
+  }
 }
 
 /* Nella pagina di prenotazione la barra fissa sarebbe un doppione. Fuori dai layer, per vincere sulle classi Tailwind. */
@@ -91,14 +99,83 @@ body:has([data-senza-barra]) > nav {
   display: none;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .apertura {
-    animation: apertura 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+/* ---------- Animazioni ----------
+   Solo CSS. Spente per chi ha chiesto meno movimento e in stampa. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* Apertura: si accendono le luci della sala, poi sale il testo. */
+  .luci {
+    animation: luci 1400ms ease-out both;
   }
-  @keyframes apertura {
-    from {
-      opacity: 0;
-      transform: translateY(24px);
+  main h1 {
+    animation: sali 600ms var(--curva) both;
+  }
+  .sali {
+    animation: sali 600ms 120ms var(--curva) both;
+  }
+
+  /* Risposta al tocco. */
+  .pulsante {
+    transition:
+      background-color 200ms,
+      transform 150ms;
+  }
+  .pulsante:active {
+    transform: scale(0.97);
+  }
+
+  /* Legate allo scorrimento. Dove il browser non le supporta, tutto è già visibile. */
+  @supports (animation-timeline: view()) {
+    .appeso,
+    .disegna,
+    .affiora {
+      animation: appeso linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 28%;
     }
+    .appeso {
+      transform-origin: 50% -20%;
+    }
+    .disegna {
+      animation-name: disegna;
+      transform-origin: left;
+    }
+    .affiora {
+      animation-name: affiora;
+    }
+  }
+}
+
+@keyframes luci {
+  from {
+    filter: brightness(0.3) saturate(0.6);
+  }
+}
+@keyframes sali {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes appeso {
+  from {
+    opacity: 0;
+    transform: rotate(-5deg);
+  }
+  65% {
+    opacity: 1;
+    transform: rotate(1.5deg);
+  }
+}
+@keyframes disegna {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes affiora {
+  from {
+    clip-path: inset(18% 0 0);
+  }
+  to {
+    clip-path: inset(0);
   }
 }

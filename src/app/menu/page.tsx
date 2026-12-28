@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { IndiceMenu } from "@/components/IndiceMenu";
 import { Listino } from "@/components/Listino";
 import { menu } from "@/data/menu";
 
@@ -7,6 +8,8 @@ export const metadata: Metadata = {
   description:
     "Il menu di Proibito ad Ariccia con i prezzi: aperitivo, pinse, fritti e taglieri, cocktail, spritz, gin, vini e birre alla spina.",
 };
+
+const categorie = menu.map(({ id, nome }) => ({ id, nome }));
 
 export default function PaginaMenu() {
   return (
@@ -19,23 +22,7 @@ export default function PaginaMenu() {
 
         <div className="mt-6 lg:grid lg:grid-cols-[15rem_1fr] lg:gap-12">
           {/* Telefono: striscia che scorre di lato. Desktop: colonna fissa a sinistra. */}
-          <nav
-            aria-label="Categorie del menu"
-            className="sticky top-0 z-10 -mx-5 self-start border-y border-notte/20 bg-crema lg:top-6 lg:mx-0 lg:border-0"
-          >
-            <ul className="flex overflow-x-auto px-2 lg:max-h-[calc(100dvh-3rem)] lg:flex-col lg:overflow-y-auto lg:px-1">
-              {menu.map((c) => (
-                <li key={c.id} className="shrink-0">
-                  <a
-                    href={`#${c.id}`}
-                    className="flex min-h-12 items-center px-3 font-semibold underline-offset-4 hover:underline focus-visible:-outline-offset-3 lg:min-h-10"
-                  >
-                    {c.nome}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <IndiceMenu categorie={categorie} />
 
           <div className="min-w-0">
             {menu.map((c) => (

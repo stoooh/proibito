@@ -14,7 +14,7 @@ type Props = {
 export function Specchio({ foto, alt, nome, voce, forma }: Props) {
   return (
     <figure>
-      <Image src={foto} alt={alt} className={`cornice w-full object-cover ${forma}`} />
+      <Image src={foto} alt={alt} className={`cornice appeso w-full object-cover ${forma}`} />
       <figcaption className="mt-5 text-center">
         <span className="block font-semibold">{nome}</span>
         <span className="text-ottone">{euro(voce.prezzo)}</span>

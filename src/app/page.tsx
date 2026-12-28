@@ -68,21 +68,23 @@ export default function Home() {
             src={sala}
             alt="La sala di Proibito: volta turchese, parete verde con specchi dorati e una lunga tavolata apparecchiata"
             preload
-            className="apertura aspect-square w-full rounded-t-full object-cover object-bottom md:aspect-[1179/1280]"
+            className="luci aspect-square max-h-[calc(100svh-28rem)] min-h-48 w-full rounded-t-full object-cover object-bottom md:aspect-[1179/1280] md:max-h-none"
           />
         </div>
         <div>
           <h1 className="text-[clamp(2.375rem,1.5rem+3.9vw,4.5rem)]">Cocktail, vino e pinse ad Ariccia</h1>
-          <p className="mt-4 text-lg text-salvia">
+          <p className="sali mt-4 text-lg text-salvia">
             {orari.giorni}
             <br />
             <span className="whitespace-nowrap">
               Dalle {orari.apre} alle {orari.chiude}
             </span>
             <br />
-            {indirizzo.via}, {indirizzo.citta}
+            <a href={locale.mappa} className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-crema">
+              {indirizzo.via}, {indirizzo.citta}
+            </a>
           </p>
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="sali mt-4 flex flex-wrap gap-3">
             <Link href="/prenota" className="pulsante pulsante-pieno hidden! md:inline-flex!">
               Prenota un tavolo
             </Link>
@@ -98,13 +100,13 @@ export default function Home() {
           <div>
             <h2 className={titolo}>L’aperitivo, dalle 18:00 alle 20:00</h2>
             <p className="mt-4 max-w-prose">Scegli cosa mangiare e cosa bere: il prezzo comprende entrambi.</p>
-            <div className="doppia-riga mt-8 text-ottone-scuro" />
+            <div className="doppia-riga disegna mt-8 text-ottone-scuro" />
             <Listino voci={aperitivo.voci} />
           </div>
           <Image
             src={tagliere}
             alt="Tagliere di legno con salumi, formaggi, mozzarelle, olive, bruschette e verdure grigliate"
-            className="aspect-[4/5] w-full object-cover"
+            className="affiora aspect-[4/5] w-full object-cover"
           />
         </div>
       </section>
@@ -125,12 +127,12 @@ export default function Home() {
         <div className="grid gap-12 md:grid-cols-2 md:gap-16">
           <div>
             <h2 className={titolo}>Pinse</h2>
-            <div className="doppia-riga mt-6 text-ottone" />
+            <div className="doppia-riga disegna mt-6 text-ottone" />
             <Listino voci={pinse} />
           </div>
           <div>
             <h2 className={titolo}>Al calice e alla spina</h2>
-            <div className="doppia-riga mt-6 text-ottone" />
+            <div className="doppia-riga disegna mt-6 text-ottone" />
             <Listino voci={calici} />
           </div>
         </div>
@@ -143,7 +145,7 @@ export default function Home() {
         <Image
           src={specchi}
           alt="Angolo della sala con tavolo, sedie color cuoio e specchi con cornice dorata"
-          className="cornice aspect-[4/5] w-full object-cover"
+          className="cornice appeso aspect-[4/5] w-full object-cover"
         />
         <div>
           <h2 className={titolo}>Feste ed eventi privati</h2>
