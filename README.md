@@ -21,7 +21,7 @@ Apri http://localhost:3000. Le modifiche ai file si vedono subito.
 | Orari, indirizzo, telefono, WhatsApp, P. IVA | `src/data/locale.ts` |
 | Voci in evidenza (home e menu) | `evidenza` nella riga della voce, in `src/data/menu.ts` |
 | Testo della privacy | `src/app/privacy/page.tsx` |
-| Immagini che si riempiono scorrendo | `public/scene/` |
+| Immagini delle scene della home | `public/scene/` (si creano con `blender/`) |
 | Foto | `src/foto/`, stesso nome del file che sostituisci |
 | Colori | in cima a `src/app/globals.css` |
 
@@ -51,7 +51,7 @@ Gli orari dell'aperitivo compaiono anche nel titolo della home (`src/app/page.ts
 
 ### Foto
 
-Il sito è statico, quindi le foto non vengono ridimensionate da sole. Le immagini delle scene (`public/scene/`, 40 per scena) sono calcolate al computer, non sono foto del locale: per questo hanno la scritta "Immagine illustrativa". Il programma che le crea è sul ramo locale `prototipo-apertura`.
+Il sito è statico, quindi le foto non vengono ridimensionate da sole. Le immagini delle scene (`public/scene/`) sono calcolate con Blender, non sono foto del locale: per questo hanno la scritta "Immagine illustrativa". Come rifarle è scritto in `blender/LEGGIMI.md`.
 
 Per le foto usa file WebP larghi circa 1200 px, sotto i 200 KB.
 
@@ -63,7 +63,7 @@ npm run build
 npm run controlla
 ```
 
-`controlla` apre il sito finito in Chrome, a 375, 820 e 1440 px, e prova scorrimento, animazioni, link, prezzi e menu. Serve Google Chrome installato. Le schermate finiscono in `controllo/`.
+`controlla` apre il sito finito in Chrome, a 375, 820 e 1440 px, e prova scorrimento, animazioni, trascinamento, link, prezzi e menu. Serve Google Chrome installato. Le schermate finiscono in `controllo/`.
 
 La build crea la cartella `out/`, che contiene il sito finito.
 

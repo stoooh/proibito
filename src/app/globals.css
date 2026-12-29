@@ -5,7 +5,9 @@
   --color-notte: #04302f;
   --color-petrolio: #0a4a47;
   --color-turchese: #077572; /* più scuro di quello delle scene, per leggere bene i testi */
-  --color-turchese-vivo: #0f9a93;
+  --color-turchese-vivo: #06aa9e; /* questo e i due sotto: fondali delle scene, come nelle immagini */
+  --color-ambra: #f2bb5b;
+  --color-pane: #f7e6c6;
   --color-oro: #e7c273;
   --color-crema: #fdf6e6;
   --color-salvia: #cfe3dc;
@@ -146,22 +148,15 @@ body:has(.scena) > header {
   align-items: end;
   overflow: hidden;
 }
-.fondo-cocktail {
-  background:
-    linear-gradient(rgb(4 48 47 / 0.75), transparent 42%),
-    radial-gradient(circle at 50% 60%, #3cc4b8, var(--color-turchese-vivo) 32%, var(--color-turchese) 50%);
+/* Il colore del fondale mentre la foto arriva. */
+.scena-turchese {
+  background: var(--color-turchese-vivo);
 }
-.fondo-oro {
-  background: radial-gradient(circle at 50% 62%, #fff0c4, var(--color-oro) 50%, #c8963e);
+.scena-oro {
+  background: var(--color-ambra);
 }
-.raggi {
-  --velo: radial-gradient(circle at 50% 52%, transparent 9%, #000 13%, transparent 42%);
-  position: absolute;
-  inset: -60%;
-  rotate: calc(var(--q) * 40deg);
-  background: repeating-conic-gradient(from 0deg at 50% 52%, #f5dc9c 0 0.3deg, transparent 0.3deg 7.5deg);
-  opacity: 0.34;
-  mask: var(--velo);
+.scena-panna {
+  background: var(--color-pane);
 }
 .parola {
   font-family: var(--font-titoli);
@@ -169,101 +164,172 @@ body:has(.scena) > header {
   letter-spacing: -0.03em;
   white-space: nowrap;
 }
+/* Telefono: foto a tutto schermo, il drink in alto e il testo sotto, sul piano del tavolo.
+   Schermo largo: testo a sinistra, drink a destra. Le proporzioni della foto sono in Scena.tsx. */
+.scena-quadro {
+  --corpo: min(25vw, 13svh);
+  --alto: 68svh;
+  --foto: 1; /* altezza della foto rispetto allo schermo: la legge Scena.tsx */
+  --cima: 0; /* quanto parte più in basso, allo stesso modo */
+  --lato: 1.25rem;
+}
+.scena-tela,
+.scena-foto {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.scena[data-mobile] .scena-tela {
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.scena[data-mobile] .scena-tela:active {
+  cursor: grabbing;
+}
+.scena-foto {
+  height: calc(100% * min(var(--foto), 1));
+  object-fit: cover;
+  object-position: 50% 0;
+}
+/* Più scuro in basso, per leggere bene il testo chiaro. */
+.scena-turchese::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 55% 0 0;
+  background: linear-gradient(transparent, rgb(4 48 47 / 0.72));
+  pointer-events: none;
+}
 .scena .parola {
   position: absolute;
-  inset-inline: 0;
-  top: var(--alto, 11svh);
-  text-align: center;
-  font-size: min(25vw, 33svh);
-  transform: translateY(calc(var(--q) * -3svh)) scale(calc(1 + var(--q) * 0.06));
+  z-index: 2;
+  left: var(--lato);
+  top: var(--alto);
+  font-size: var(--corpo);
+  pointer-events: none;
+  transform: translateY(calc((1 - var(--q)) * 1.5svh));
 }
-.scena-immagine {
-  position: absolute;
-  bottom: 9svh;
-  left: 50%;
-  width: auto;
-  max-width: none;
-  height: 91svh;
-  translate: -50% 0;
-}
-#pinsa .scena-immagine {
-  bottom: 23svh;
-  width: min(112vw, 92svh);
-  height: auto;
-  mask: linear-gradient(transparent, #000 14%) intersect, linear-gradient(90deg, #000 92%, transparent);
-}
-/* Nome e prezzo: compaiono quando il bicchiere è quasi pieno. */
-.scena-voce {
-  --visto: clamp(0, (var(--q) - 0.82) * 7, 1);
+/* Nome e prezzo: compaiono quando il bicchiere è quasi pieno, al posto della presentazione. */
+.scena-voce,
+.presentazione {
   position: absolute;
   z-index: 2;
-  bottom: 14svh;
-  left: 0;
-  max-width: 62vw;
-  padding: 0.6rem 1.1rem 0.4rem 1.25rem;
-  background: var(--color-crema);
-  color: var(--color-petrolio);
-  line-height: 1.25;
+  top: calc(var(--alto) + var(--corpo) * 0.86 + 1.1rem);
+  inset-inline: var(--lato);
+  line-height: 1.3;
+}
+.scena-voce {
+  --visto: clamp(0, (var(--q) - 0.82) * 7, 1);
   opacity: var(--visto);
-  transform: translateX(calc((1 - var(--visto)) * -30%));
+  transform: translateY(calc((1 - var(--visto)) * 1rem));
+  pointer-events: none;
+}
+.scena-voce a {
+  pointer-events: auto;
+}
+.presentazione {
+  opacity: calc(1 - var(--q) * 5);
+  pointer-events: none;
 }
 /* Finché è trasparente non deve ricevere tocchi. */
 @media (scripting: enabled) {
-  .scena:not([data-piena]) .scena-voce {
+  .scena:not([data-piena]) .scena-voce a {
     pointer-events: none;
   }
 }
 .scena-voce:focus-within {
   --visto: 1;
 }
-.presentazione {
+/* Il suggerimento sparisce al primo trascinamento. */
+.invito {
   position: absolute;
   z-index: 2;
+  top: 7svh;
   inset-inline: 0;
-  top: 4.25rem;
   text-align: center;
-  line-height: 1.4;
-  /* Su telefono lascia il posto al liquido che scende. */
-  opacity: calc(1 - var(--q) * 8);
+  font-size: 0.875rem;
+  opacity: 0;
+  transition: opacity 500ms;
+  pointer-events: none;
 }
-/* Prima scena su telefono: la parola sta sotto la presentazione. */
-.presentazione ~ .parola {
-  --alto: max(8.25rem, 15svh);
+.scena[data-mobile]:not([data-mosso]) .invito {
+  opacity: 1;
 }
 @media (width >= 48rem) {
-  .scena .parola {
-    --alto: calc(var(--testata) + 5svh);
-    font-size: min(25vw, 30svh);
-    transform: scale(calc(1 + var(--q) * 0.06));
+  .scena-quadro {
+    --lato: 4vw;
   }
-  .scena-immagine {
-    bottom: -4svh;
-    height: 100svh;
-  }
-  #pinsa .scena-immagine {
-    bottom: -12svh;
-    width: min(80vw, 100svh);
-  }
-  /* Tablet in verticale: sotto la parola, sopra il bicchiere. */
   .presentazione {
-    top: calc(var(--testata) + 5svh + min(25vw, 30svh) + 1rem);
     font-size: 1.25rem;
   }
 }
-@media (width >= 48rem) and (orientation: landscape) {
-  .scena-voce {
-    bottom: 8svh;
-    left: 4vw;
-    max-width: 22rem;
-    padding: 0;
-    background: none;
-    color: inherit;
+/* Telefoni con le barre del browser: foto più piccola, così nome, prezzo e link stanno sopra la barra. */
+@media (orientation: portrait) and (height < 51rem) {
+  .scena-quadro {
+    --corpo: 11svh;
+    --alto: 60svh;
+    --foto: 0.86;
   }
+  .invito {
+    top: 5svh;
+  }
+}
+@media (orientation: portrait) and (height < 39rem) {
+  .scena-quadro {
+    --corpo: 10svh;
+    --alto: 56svh;
+    --foto: 0.8;
+  }
+}
+@media (orientation: landscape) {
+  .scena-quadro {
+    --foto: 1.32;
+    --corpo: min(14vw, 34svh);
+    --alto: 34svh;
+    --lato: 5vw;
+  }
+  .scena-voce,
   .presentazione {
-    inset: auto 4vw 8svh auto;
-    max-width: min(24rem, 46vw - 27svh);
-    text-align: right;
-    opacity: 1;
+    max-width: 40vw;
+  }
+  .scena-foto {
+    inset: 0 0 0 auto;
+    width: 60%;
+  }
+  .invito {
+    inset: auto 0 3svh 40%;
+  }
+  .scena-turchese::before {
+    inset: 0 45% 0 0;
+    background: linear-gradient(to left, transparent, rgb(4 48 47 / 0.5));
+  }
+}
+/* Telefono girato di lato: tutto più stretto, per far stare anche il link. */
+@media (orientation: landscape) and (height < 30rem) {
+  .scena-quadro {
+    --corpo: 24svh;
+    --alto: 27svh;
+    --foto: 1.05;
+    --cima: 0.1; /* sotto la testata fissa */
+  }
+  .scena-voce > p:first-child {
+    display: flex;
+    font-size: 1rem;
+  }
+  .scena-voce > p:first-child span {
+    font-size: 1rem;
+  }
+  .scena-voce > p:first-child span:last-child {
+    font-size: 1.5rem;
+  }
+}
+@media (orientation: landscape) and (width < 48rem) {
+  .scena-quadro {
+    --alto: 20svh;
+    --cima: 0;
   }
 }
 /* Senza movimento o senza JavaScript: una schermata per scena, già completa. */
@@ -276,11 +342,32 @@ body:has(.scena) > header {
   .sala {
     margin-top: 0;
   }
-  .presentazione {
-    opacity: 1;
+  .invito {
+    display: none;
   }
   .scena .parola {
     transform: none;
+  }
+  /* Il posto sotto la parola è già del prezzo. */
+  .presentazione {
+    top: 4.5rem;
+    opacity: 1;
+  }
+}
+@media (orientation: portrait) and (height < 51rem) and (prefers-reduced-motion: reduce), (orientation: portrait) and (height < 51rem) and (scripting: none) {
+  .scena-quadro {
+    --alto: 61svh;
+    --foto: 0.89;
+  }
+  .presentazione {
+    top: 3.75rem;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+  }
+}
+@media (width >= 48rem) and (prefers-reduced-motion: reduce), (width >= 48rem) and (scripting: none) {
+  .presentazione {
+    top: calc(var(--testata) + 1.5rem);
   }
 }
 

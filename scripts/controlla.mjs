@@ -169,8 +169,68 @@ async function scene(larghezza) {
     await pausa(200);
     verifica(`${dove}: si vedono nome e prezzo`, await siVede(`#${nome} [data-voce]`));
     await foto(`${nome}-fine-${larghezza}`);
+    verifica(`${dove}: il link si può toccare`, await leggi(`(() => { const a = document.querySelector("#${nome} [data-voce] a"), r = a.getBoundingClientRect(); return document.elementFromPoint(r.x + 5, r.bottom - 2) === a; })()`));
+    // Trascinando di lato il drink si muove e la pagina resta ferma; lasciandolo torna al suo posto.
+    const mossa = `Number(document.getElementById("${nome}").dataset.mossa)`;
+    const mouse = (type, x) => cdp("Input.dispatchMouseEvent", { type, x, y: Math.round(alto * 0.4), button: "left", buttons: type === "mouseReleased" ? 0 : 1, clickCount: 1 });
+    const alto = await leggi("innerHeight");
+    const partenza = Math.round(larghezza * 0.6);
+    const prima = await leggi("scrollY");
+    await mouse("mousePressed", partenza);
+    for (let i = 1; i <= 6; i++) await mouse("mouseMoved", partenza + i * 15);
+    verifica(`${dove}: trascinando si muove`, await finche(`${mossa} >= 4`), await leggi(mossa));
+    await pausa(400);
+    await foto(`${nome}-mosso-${larghezza}`);
+    await mouse("mouseReleased", partenza + 90);
+    verifica(`${dove}: lasciandolo torna a posto`, await finche(`${mossa} === 0`), await leggi(mossa));
+    verifica(`${dove}: trascinando la pagina resta ferma`, (await leggi("scrollY")) === prima);
     await vaiAScena(nome, 0.1);
     verifica(`${dove}: torna indietro`, await finche(`${fotogramma(nome)} >= 0 && ${fotogramma(nome)} < 12`), await leggi(fotogramma(nome)));
+  }
+}
+
+/** Con il dito: di lato muove il drink, in verticale scorre la pagina. */
+async function tocco() {
+  await cdp("Emulation.setTouchEmulationEnabled", { enabled: true });
+  await apri("/");
+  await vaiAScena("negroni", 0.6);
+  await finche(`${fotogramma("negroni")} === 39 && !!document.querySelector("#negroni[data-mobile]")`);
+  const dito = async (dx, dy) => {
+    const punto = (i) => (i === undefined ? [] : [{ x: 180 + (dx * i) / 8, y: 330 + (dy * i) / 8 }]);
+    await cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: punto(0) });
+    for (let i = 1; i <= 8; i++) {
+      await cdp("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: punto(i) });
+      await pausa(16);
+    }
+    await pausa(150);
+    const mossa = await leggi(`Number(document.getElementById("negroni").dataset.mossa)`);
+    await cdp("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: punto() });
+    return mossa;
+  };
+  const prima = await leggi("scrollY");
+  const mossa = await dito(120, 0);
+  verifica("con il dito di lato il drink si muove", mossa >= 4, mossa);
+  verifica("con il dito di lato la pagina resta ferma", (await leggi("scrollY")) === prima);
+  await finche(`document.getElementById("negroni").dataset.mossa === "0"`);
+  await dito(0, -200);
+  await pausa(300);
+  verifica("con il dito in verticale la pagina scorre", (await leggi("scrollY")) > prima + 50, (await leggi("scrollY")) - prima);
+  await cdp("Emulation.setTouchEmulationEnabled", { enabled: false });
+}
+
+/** Telefoni bassi, con le barre del browser, o girati di lato: nome, prezzo e link devono starci. */
+async function schermiPiccoli() {
+  for (const [l, a] of [[375, 553], [360, 640], [390, 664], [844, 390], [844, 340], [667, 320]]) {
+    await schermo(l, a);
+    await apri("/");
+    for (const nome of nomiScene) {
+      await vaiAScena(nome, 0.6);
+      await finche(`${fotogramma(nome)} === 39`);
+      await pausa(400);
+      const coperti = await leggi(`[...document.querySelectorAll("#${nome} [data-voce] :is(span, a)")].filter((e) => { const r = e.getBoundingClientRect(), v = e.style.pointerEvents; e.style.pointerEvents = "auto"; const sopra = document.elementFromPoint(r.x + 5, r.bottom - 2); e.style.pointerEvents = v; return sopra !== e; }).map((e) => e.innerText)`);
+      verifica(`scena ${nome} a ${l}x${a}: nome, prezzo e link non sono coperti`, coperti.length === 0, coperti);
+      await foto(`piccolo-${nome}-${l}x${a}`);
+    }
   }
 }
 
@@ -233,7 +293,7 @@ async function menu(larghezza) {
   verifica(`${dove}: l'aperitivo in home ha voci e prezzi del menu`, formule.length > 0 && (await righe("main")).join() === formule.join(), await righe("main"));
   for (const nome of nomiScene) {
     await apri("/");
-    const [voce, prezzo] = await leggi(`[...document.querySelectorAll("#${nome} [data-voce] p")].slice(0, 2).map((p) => p.innerText)`);
+    const [voce, prezzo] = await leggi(`[...document.querySelectorAll("#${nome} [data-voce] span")].slice(0, 2).map((p) => p.innerText)`);
     const categoria = await leggi(`document.querySelector("#${nome} [data-voce] a").hash.slice(1)`);
     await leggi(`document.querySelector("#${nome} [data-voce] a").click()`);
     verifica(`${dove}: dalla scena ${nome} si apre la sua categoria`, (await finche(`location.pathname.endsWith("/menu") && !!document.querySelector("#categorie[data-pronte]")`)) && (await pausa(400), await categorie()) === categoria, await categorie());
@@ -252,11 +312,15 @@ async function tastiera(larghezza) {
   verifica(`tastiera a ${larghezza}: il link a fuoco si vede`, await leggi(`(() => { const a = document.activeElement, r = a.getBoundingClientRect(); return !!a.closest("#negroni") && document.elementFromPoint(r.x + 5, r.y + r.height / 2) === a; })()`));
 }
 
-/** Tutte le immagini delle scene insieme: al massimo 4 MB. */
+/** Le immagini che si riempiono scorrendo: al massimo 4 MB. Con quelle del trascinamento e le grandi: al massimo 9. */
 function peso() {
   const cartella = join(out, "scene");
-  const mega = readdirSync(cartella).reduce((somma, f) => somma + statSync(join(cartella, f)).size, 0) / 1e6;
-  verifica("le scene pesano al massimo 4 MB", mega <= 4, mega);
+  const mega = (file) => file.reduce((somma, f) => somma + statSync(join(cartella, f)).size, 0) / 1e6;
+  const file = readdirSync(cartella);
+  const scorrono = file.filter((f) => /^[a-z]+-\d+\.webp$/.test(f));
+  verifica("ci sono tutte le immagini delle scene", scorrono.length === 120 && file.length === 120 + 35 + 16 + 35 + 3, file.length);
+  verifica("le immagini che scorrono pesano al massimo 4 MB", mega(scorrono) <= 4, mega(scorrono));
+  verifica("tutte le immagini delle scene pesano al massimo 9 MB", mega(file) <= 9, mega(file));
 }
 
 async function senzaMovimento(larghezza) {
@@ -268,6 +332,8 @@ async function senzaMovimento(larghezza) {
     verifica(`${dove}: immagine finale`, await finche(`${fotogramma(nome)} === 39`), await leggi(fotogramma(nome)));
     verifica(`${dove}: una sola schermata`, await leggi(`document.getElementById("${nome}").offsetHeight <= innerHeight + 1`));
     verifica(`${dove}: nome e prezzo`, await siVede(`#${nome} [data-voce]`));
+    await pausa(200);
+    await foto(`fermo-${nome}-${larghezza}`);
   }
   await movimento("no-preference");
 }
@@ -304,6 +370,9 @@ try {
   if (!chiesta || chiesta === 375) {
     await schermo(375, 667);
     await senzaJavaScript();
+    await schermo(375, 667);
+    await tocco();
+    await schermiPiccoli();
   }
 } catch (e) {
   falliti.push(e.message);

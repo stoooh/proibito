@@ -3,7 +3,7 @@ import Image from "next/image";
 import { IndiceMenu } from "@/components/IndiceMenu";
 import { Listino } from "@/components/Listino";
 import { euro, menu, type Voce } from "@/data/menu";
-import { cartellaScene, scene, ULTIMA, type NomeScena } from "@/data/scene";
+import { ALTEZZA, cartellaScene, LARGHEZZA, ULTIMA, type NomeScena } from "@/data/scene";
 
 export const metadata: Metadata = {
   title: "Menu e prezzi",
@@ -14,16 +14,14 @@ export const metadata: Metadata = {
 const categorie = menu.map(({ id, nome }) => ({ id, nome }));
 
 function InEvidenza({ voce, scena }: { voce: Voce; scena: NomeScena }) {
-  const { larghezza, altezza } = scene[scena];
-  const verticale = altezza > larghezza;
   return (
-    <div className={`grid items-center gap-5 border-b border-crema/25 py-8 md:grid-cols-[2fr_3fr] md:gap-10 ${verticale ? "grid-cols-[2fr_3fr]" : ""}`}>
+    <div className="grid grid-cols-[2fr_3fr] items-center gap-5 border-b border-crema/25 py-8 md:gap-10">
       <Image
         src={`${cartellaScene}/${scena}-${ULTIMA}.webp`}
         alt=""
-        width={larghezza}
-        height={altezza}
-        className={`mx-auto max-h-80 ${verticale ? "object-contain" : "aspect-[8/5] object-cover"}`}
+        width={LARGHEZZA}
+        height={ALTEZZA}
+        className="aspect-[4/5] w-full object-cover object-[50%_18%] md:aspect-square"
       />
       <div>
         <h3 className="text-[clamp(1.625rem,1.2rem+2vw,2.75rem)]">{voce.nome}</h3>

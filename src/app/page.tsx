@@ -42,10 +42,10 @@ const datiGoogle = {
   sameAs: [locale.instagram],
 };
 
-const manifesto: { nome: NomeScena; parola: string; colori: string }[] = [
-  { nome: "negroni", parola: "Cocktail", colori: "fondo-cocktail text-crema" },
-  { nome: "vino", parola: "Vino", colori: "fondo-oro chiaro text-vino" },
-  { nome: "pinsa", parola: "Pinse", colori: "chiaro bg-crema text-turchese" },
+const manifesto: { nome: NomeScena; parola: string; colori: string; invito: string }[] = [
+  { nome: "negroni", parola: "Cocktail", colori: "scena-turchese text-crema", invito: "Trascina per girarlo" },
+  { nome: "vino", parola: "Vino", colori: "scena-oro chiaro text-vino", invito: "Trascina per inclinarlo" },
+  { nome: "pinsa", parola: "Pinse", colori: "scena-panna chiaro text-petrolio", invito: "Trascina per girarla" },
 ];
 
 export default function Home() {
@@ -55,30 +55,34 @@ export default function Home() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(datiGoogle).replace(/</g, "\\u003c") }} />
 
-      {manifesto.map(({ nome, parola, colori }, i) => {
+      {manifesto.map(({ nome, parola, colori, invito }, i) => {
         const { voce, categoria } = inEvidenza(nome);
         return (
-          <Scena key={nome} id={nome} cartella={cartellaScene} {...scene[nome]} className={colori}>
+          <Scena key={nome} id={nome} cartella={cartellaScene} gesto={scene[nome].gesto} className={colori}>
             {i === 0 && (
-              <>
-                <div className="raggi" />
-                <div className="presentazione">
-                  <h1 className="font-testo! font-semibold!">Cocktail, vino e pinse ad Ariccia</h1>
-                  <p>
-                    {orari.giorni}, {orari.apre}-{orari.chiude}
-                  </p>
-                </div>
-              </>
+              <div className="presentazione">
+                <h1 className="font-testo! font-semibold!">Cocktail, vino e pinse ad Ariccia</h1>
+                <p>
+                  {orari.giorni}, {orari.apre}-{orari.chiude}
+                </p>
+              </div>
             )}
             {i === 0 ? <p className="parola">{parola}</p> : <h2 className="parola">{parola}</h2>}
             <div data-voce className="scena-voce">
-              <p className="font-semibold">{voce.nome}</p>
-              <p className="font-titoli text-[2.75rem] leading-[1.1] md:text-[4rem]">{euro(voce.prezzo)}</p>
-              <p className="text-xs">Immagine illustrativa</p>
-              <Link href={`/menu#${categoria.id}`} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
-                Vedi {categoria.nome}
-              </Link>
+              <p className="flex items-baseline gap-3 md:block">
+                <span className="font-semibold md:text-xl">{voce.nome}</span>{" "}
+                <span className="shrink-0 font-titoli text-3xl leading-[1.1] md:block md:text-[4rem]">{euro(voce.prezzo)}</span>
+              </p>
+              <p className="flex flex-wrap items-center gap-x-4">
+                <Link href={`/menu#${categoria.id}`} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+                  Vedi {categoria.nome}
+                </Link>
+                <span className="text-xs">Immagine illustrativa</span>
+              </p>
             </div>
+            <p className="invito" aria-hidden="true">
+              {invito}
+            </p>
           </Scena>
         );
       })}
@@ -113,7 +117,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="fondo-oro chiaro text-vino">
+      <section className="bg-oro chiaro text-vino">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-20 md:grid-cols-[2fr_3fr] md:gap-16 md:py-28">
           <Image
             src={specchi}
